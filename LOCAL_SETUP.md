@@ -5,6 +5,7 @@ The app is in `/tiger1/msanchit/research/reclaim_web_app`; `.env/` is its Python
 ```bash
 cd /tiger1/msanchit/research/reclaim_web_app
 source .env/bin/activate
+export RECLAIM_DATA_DIR=/tiger1/msanchit/research/sedimentation/RECLAIM_data/global_datasets
 python manage.py runserver 127.0.0.1:8000
 ```
 
@@ -22,7 +23,7 @@ The incomplete Zenodo download was cancelled and deleted. The app uses the exist
 
 `/tiger1/msanchit/research/sedimentation/RECLAIM_data/global_datasets`
 
-All four required NetCDF files are present: `glc_share_combined.nc`, `hwsd2_soil_d1.nc`, `veg_gain_loss_1960_2019.nc`, and `terrain.nc`. No dataset copy is needed.
+All four required NetCDF files are present: `glc_share_combined.nc`, `hwsd2_soil_d1.nc`, `veg_gain_loss_1960_2019.nc`, and `terrain.nc`. Set `RECLAIM_DATA_DIR` as above to use them without copying. When the variable is unset, the app uses the Git-ignored `global_datasets/` directory in the project root.
 
 ## Basin and sample inputs
 

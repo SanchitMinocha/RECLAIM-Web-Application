@@ -15,6 +15,7 @@ from uuid import uuid4
 import re
 import io
 import json
+import os
 from django.http import FileResponse, Http404
 import datetime
 
@@ -39,7 +40,7 @@ def should_delete_uploaded_files():
 
 BASE_DIR = Path(__file__).resolve().parent.parent  # already in settings
 
-base_dir = Path("/tiger1/msanchit/research/sedimentation/RECLAIM_data/global_datasets")
+base_dir = Path(os.environ.get("RECLAIM_DATA_DIR", BASE_DIR / "global_datasets"))
 
 importlib.reload(gf)
 
