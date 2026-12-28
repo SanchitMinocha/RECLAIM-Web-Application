@@ -1,12 +1,12 @@
 # VM deployment
 
-The Contabo VM runs the `master` checkout in `/opt/reclaim` as the `reclaim` system user. Gunicorn listens on `127.0.0.1:8000`; Nginx serves static assets and proxies the application on `127.0.0.1:8080`. Neither service is publicly exposed. For private access from a machine with the VM SSH key:
+The Contabo VM runs the `master` checkout in `/opt/reclaim` as the `reclaim` system user. The public site is `https://reclaim.saswe.net`. Nginx terminates HTTPS on ports 80/443 and proxies to Gunicorn on `127.0.0.1:8000`; the firewall also permits SSH on port 22. Nginx serves static files, limits request size and estimator traffic, and retains a localhost-only listener on port 8080. For SSH access from a machine with the VM SSH key:
 
 ```sh
 ssh -L 8080:127.0.0.1:8080 root@185.176.229.207
 ```
 
-Visit `http://localhost:8080/` while the tunnel is open. The VM's `/etc/reclaim/app.env` holds the secret key and environment settings; do not commit it. The database, virtual environment, global datasets, map data, and sample inputs are outside Git tracking and must be retained separately. Back up the database and irreplaceable files before updates.
+The public hostname is required for normal HTTPS use; with HTTPS enforcement enabled, the localhost listener is not a substitute for the public site. The VM's `/etc/reclaim/app.env` holds the secret key and environment settings; do not commit it. The database, virtual environment, global datasets, map data, and sample inputs are outside Git tracking and must be retained separately. Back up the database and irreplaceable files before updates.
 
 ## Updates
 
@@ -25,6 +25,6 @@ sudo systemctl status reclaim --no-pager
 
 Run these commands as root (the environment file is not world-readable). Git pulls do not update ignored data. Verify the service and a representative inference after updates.
 
-## Future HTTPS configuration
+## HTTPS configuration
 
-Public exposure requires a security review, approved hostname, DNS and a certificate. Set `DJANGO_ALLOWED_HOSTS` to the approved hostname, `DJANGO_CSRF_TRUSTED_ORIGINS` to its `https://` origin, and `DJANGO_HTTPS_ENABLED=true` in `/etc/reclaim/app.env`. Configure Nginx to terminate HTTPS and overwrite `X-Forwarded-Proto` from its own connection scheme before restarting the app. Only trust this header when Gunicorn is reachable exclusively through that trusted proxy. `DJANGO_HSTS_SECONDS` is optional and defaults to zero; enable HSTS only when HTTPS is confirmed permanent. Run Django's deployment checks with the actual environment and verify secure cookies, redirect behavior, upload limits, backups, resource limits, and application security before opening access. No domain or certificate is provisioned by this configuration.
+The public Nginx configuration is `/etc/nginx/sites-available/reclaim-acme`; the proxy snippet and rate limits are in `/etc/nginx/snippets/reclaim-proxy.conf` and `/etc/nginx/conf.d/reclaim-limits.conf`. `/etc/reclaim/app.env` sets the approved hostname, trusted CSRF origin, secure cookies, HTTPS redirect, and HSTS. Gunicorn must remain reachable only through the trusted proxy, which sets `X-Forwarded-Proto` from its own connection scheme. Certbot uses the webroot at `/var/www/letsencrypt`, with `certbot.timer` scheduling renewals and a deploy hook reloading Nginx after renewal. The certificate account has no notification email configured. Inspect `systemctl status certbot.timer` and `certbot certificates` when maintaining the deployment.
