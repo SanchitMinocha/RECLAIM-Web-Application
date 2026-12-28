@@ -28,3 +28,7 @@ Run these commands as root (the environment file is not world-readable). Git pul
 ## HTTPS configuration
 
 The public Nginx configuration is `/etc/nginx/sites-available/reclaim-acme`; the proxy snippet and rate limits are in `/etc/nginx/snippets/reclaim-proxy.conf` and `/etc/nginx/conf.d/reclaim-limits.conf`. `/etc/reclaim/app.env` sets the approved hostname, trusted CSRF origin, secure cookies, HTTPS redirect, and HSTS. Gunicorn must remain reachable only through the trusted proxy, which sets `X-Forwarded-Proto` from its own connection scheme. Certbot uses the webroot at `/var/www/letsencrypt`, with `certbot.timer` scheduling renewals and a deploy hook reloading Nginx after renewal. The certificate account has no notification email configured. Inspect `systemctl status certbot.timer` and `certbot certificates` when maintaining the deployment.
+
+## CARTO basemap
+
+CARTO's Positron basemap requires a CARTO Basemaps API key. Add `CARTO_BASEMAPS_API_KEY=...` to `/etc/reclaim/app.env` and restart `reclaim.service` to enable the layer. Without a key, the Positron option is hidden and the other basemaps remain available. The key is included in browser tile requests, so it is visible to users; apply appropriate domain and usage restrictions in the CARTO dashboard. The key must not be committed to Git. Check CARTO's current usage terms and quotas for the deployment.

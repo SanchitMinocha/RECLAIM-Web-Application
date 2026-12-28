@@ -43,6 +43,7 @@ if not SECRET_KEY:
             handle.write(secrets.token_urlsafe(64))
     SECRET_KEY = key_file.read_text().strip()
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+CARTO_BASEMAPS_API_KEY = os.environ.get("CARTO_BASEMAPS_API_KEY", "").strip()
 
 # Enable only behind a trusted HTTPS-terminating reverse proxy that overwrites
 # X-Forwarded-Proto. Local SSH-forwarded staging remains plain HTTP.
@@ -91,6 +92,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "mapapp.context_processors.basemap_settings",
             ],
         },
     },
