@@ -144,7 +144,8 @@ def run_reclaim(request):
 
         # Create unique folder
         job_id = str(uuid4())[:8]
-        folder_name = f"{safe_name}_{job_id}"
+        timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        folder_name = f"{safe_name}_{timestamp}_{job_id}"
 
         upload_root = (BASE_DIR / "uploaded_files") / folder_name
         upload_root.mkdir(mode=0o700, parents=True, exist_ok=True)

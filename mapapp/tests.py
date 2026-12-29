@@ -32,6 +32,7 @@ class JobFormDataTests(TestCase):
                     self.assertEqual(jobs, [])
                 else:
                     self.assertEqual(len(jobs), 1)
+                    self.assertRegex(jobs[0].name, r"^test_reservoir_\d{8}T\d{6}Z_[0-9a-f]{8}$")
                     self.assertEqual(jobs[0].stat().st_mode & 0o777, 0o700)
                     data = json.loads((jobs[0] / "form_data.json").read_text())
                     self.assertEqual(data["res_name"], "Test reservoir")
