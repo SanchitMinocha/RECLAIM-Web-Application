@@ -23,6 +23,8 @@ class JobFormDataTests(TestCase):
                             "csrfmiddlewaretoken": "not-saved",
                             "nssc_file": SimpleUploadedFile("invalid.csv", b"wrong\n1\n"),
                         },
+                        secure=True,
+                        HTTP_HOST="localhost",
                     )
                 self.assertEqual(response.status_code, 400)
                 jobs = list((Path(directory) / "uploaded_files").iterdir())
