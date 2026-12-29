@@ -127,6 +127,7 @@ def run_reclaim(request):
         df.to_csv(path, index=False)
         return path
 
+    upload_root = None
     try:
         # Create upload folder
         # Get reservoir name
@@ -146,7 +147,16 @@ def run_reclaim(request):
         folder_name = f"{safe_name}_{job_id}"
 
         upload_root = (BASE_DIR / "uploaded_files") / folder_name
-        upload_root.mkdir(parents=True, exist_ok=True)
+        upload_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+
+        # Preserve repeated form fields without saving the CSRF token.
+        form_data = {
+            key: values[0] if len(values) == 1 else values
+            for key, values in form.lists()
+            if key != "csrfmiddlewaretoken"
+        }
+        with (upload_root / "form_data.json").open("w", encoding="utf-8") as handle:
+            json.dump(form_data, handle, ensure_ascii=False, indent=2)
 
         fs = FileSystemStorage(location=str(upload_root))
 
@@ -443,7 +453,7 @@ def run_reclaim(request):
         traceback.print_exc()
         return HttpResponse(f"Error processing request: {e}", status=500)
     finally:
-        if upload_root.exists() and should_delete_uploaded_files():
+        if upload_root is not None and upload_root.exists() and should_delete_uploaded_files():
             shutil.rmtree(upload_root)
 
 
